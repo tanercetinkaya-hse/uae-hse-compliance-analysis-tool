@@ -1,0 +1,1601 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UAE HSE Compliance Analysis Tool</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --ink: #17212b;
+      --muted: #607080;
+      --line: #d7dee6;
+      --nav: #1c2a36;
+      --nav-soft: #263746;
+      --teal: #157a74;
+      --teal-soft: #e7f3f1;
+      --amber: #b76500;
+      --amber-soft: #fff2dc;
+      --red: #b3261e;
+      --red-soft: #fde7e5;
+      --green: #236b37;
+      --green-soft: #e8f3eb;
+      --blue: #245d8f;
+      --blue-soft: #e8f0f8;
+      --grey: #5f6b76;
+      --grey-soft: #eef1f4;
+      --shadow: 0 8px 24px rgba(23, 33, 43, 0.08);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 1180px;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--ink);
+      padding: 8px 11px;
+      cursor: pointer;
+    }
+
+    button:hover { border-color: #9aa8b5; }
+    button.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+    button.danger { background: var(--red-soft); border-color: #e7aaa5; color: var(--red); }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      padding: 7px 9px;
+    }
+
+    textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 300px minmax(680px, 1fr) 340px;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      background: var(--nav);
+      color: #fff;
+      padding: 18px 14px;
+    }
+
+    .brand {
+      padding: 3px 7px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.13);
+      margin-bottom: 12px;
+    }
+
+    .brand h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 0;
+      color: #b9c8d5;
+      font-size: 12px;
+    }
+
+    .creator {
+      margin: 0 7px 14px;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.06);
+      color: #d8e3ec;
+      font-size: 12px;
+    }
+
+    .creator strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #ffffff;
+      font-size: 13px;
+    }
+
+    .creator a {
+      color: #9fd7d2;
+      text-decoration: none;
+      word-break: break-word;
+    }
+
+    .creator a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .module-list {
+      display: grid;
+      gap: 5px;
+    }
+
+    .module-row {
+      display: grid;
+      grid-template-columns: 1fr 34px;
+      gap: 4px;
+      align-items: stretch;
+    }
+
+    .module-button {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #e8eef4;
+      padding: 9px 8px;
+    }
+
+    .module-button:hover { background: var(--nav-soft); border-color: rgba(255,255,255,0.08); }
+    .module-button.active { background: #fff; color: var(--ink); border-color: #fff; }
+    .module-button.not-applicable { color: #8fa0ae; }
+    .module-button span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .module-score { font-size: 12px; color: #c2d2df; }
+    .module-button.active .module-score { color: var(--teal); font-weight: 700; }
+
+    .module-applicability {
+      display: grid;
+      place-items: center;
+      min-height: 38px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.05);
+      cursor: pointer;
+    }
+
+    .module-applicability:hover { background: var(--nav-soft); }
+    .module-applicability input {
+      width: 16px;
+      min-height: 16px;
+      accent-color: var(--teal);
+      cursor: pointer;
+    }
+
+    .applicability-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f5f7f9;
+      margin-bottom: 12px;
+    }
+
+    .applicability-panel label {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      margin: 0;
+      color: var(--ink);
+      text-transform: none;
+      font-size: 13px;
+    }
+
+    .applicability-panel input {
+      width: 16px;
+      min-height: 16px;
+      accent-color: var(--teal);
+    }
+
+    .main {
+      padding: 18px 22px 36px;
+      overflow: auto;
+    }
+
+    .summary {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      padding: 18px 18px 36px;
+      background: #eef2f5;
+      border-left: 1px solid var(--line);
+    }
+
+    .toolbar, .card, .summary-card, .report-section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-row {
+      display: grid;
+      grid-template-columns: 1.35fr repeat(4, minmax(130px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .check-row input {
+      width: auto;
+      min-height: auto;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      border-color: var(--line);
+      background: #fff;
+      font-weight: 700;
+    }
+
+    .tab.active {
+      background: var(--teal-soft);
+      border-color: #9acbc7;
+      color: var(--teal);
+    }
+
+    .card {
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 13px;
+    }
+
+    h2, h3 {
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    h2 { font-size: 22px; }
+    h3 { font-size: 17px; }
+
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .span-2 { grid-column: span 2; }
+    .span-4 { grid-column: span 4; }
+
+    .item-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .item {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .item.critical-fail {
+      border-color: #dc8b85;
+      box-shadow: inset 4px 0 0 var(--red);
+    }
+
+    .item.not-applicable {
+      border-color: #c8d0d8;
+      box-shadow: inset 4px 0 0 var(--grey);
+    }
+
+    .item.not-applicable .item-head {
+      background: var(--grey-soft);
+    }
+
+    .item.not-applicable .item-body {
+      display: none;
+    }
+
+    .item-head {
+      display: grid;
+      grid-template-columns: 110px 1fr 180px 140px;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      background: #f2f7f6;
+    }
+
+    .item-id {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .question {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .risk-Critical { color: var(--red); background: var(--red-soft); border-color: #efb5b0; }
+    .risk-High { color: #8b3f00; background: var(--amber-soft); border-color: #efc582; }
+    .risk-Medium { color: #0f6f68; background: #e4f3f1; border-color: #a7d6d1; }
+    .risk-Low { color: var(--green); background: var(--green-soft); border-color: #b8d7c0; }
+    .risk-NotApplicable { color: var(--grey); background: var(--grey-soft); border-color: #c8d0d8; }
+
+    .item-body {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding: 12px;
+    }
+
+    .field-wide { grid-column: span 2; }
+    .field-full { grid-column: span 4; }
+
+    .reference {
+      grid-column: span 4;
+      padding: 10px;
+      border-radius: 6px;
+      background: #f5f7f9;
+      color: #435160;
+      font-size: 12px;
+    }
+
+    .summary-card {
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .score {
+      font-size: 40px;
+      line-height: 1;
+      font-weight: 800;
+      color: var(--teal);
+    }
+
+    .rating {
+      display: inline-block;
+      margin-top: 8px;
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-weight: 800;
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .rating.warning {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      padding: 10px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1.1;
+    }
+
+    .progress {
+      height: 9px;
+      border-radius: 999px;
+      background: #dce3ea;
+      overflow: hidden;
+      margin-top: 9px;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: var(--teal);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 9px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f5f7f9;
+      color: #435160;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .report-section {
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: none;
+    }
+
+    .executive-cover {
+      overflow: hidden;
+    }
+
+    .summary-cover {
+      display: grid;
+      gap: 18px;
+    }
+
+    .summary-hero {
+      display: grid;
+      grid-template-columns: 1.5fr 230px;
+      gap: 20px;
+      align-items: center;
+      padding: 22px;
+      border-radius: 8px;
+      background: #f2f7f6;
+      border: 1px solid #cfe1df;
+    }
+
+    .summary-kicker {
+      margin: 0 0 8px;
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .summary-title {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.15;
+    }
+
+    .summary-subtitle {
+      margin: 12px 0 0;
+      color: #435160;
+      font-size: 15px;
+    }
+
+    .summary-score-card {
+      padding: 16px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid #cfe1df;
+      text-align: center;
+    }
+
+    .summary-score-card .score-value {
+      display: block;
+      color: var(--teal);
+      font-size: 54px;
+      line-height: 1;
+      font-weight: 800;
+    }
+
+    .summary-score-card .score-label {
+      display: block;
+      margin-top: 6px;
+      color: #607080;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .summary-rating {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-weight: 800;
+    }
+
+    .summary-rating.warning {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .summary-details {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .summary-detail,
+    .summary-metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 12px;
+    }
+
+    .summary-detail span,
+    .summary-metric span {
+      display: block;
+      color: #607080;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .summary-detail strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 14px;
+    }
+
+    .summary-metrics {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    .summary-metric strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .summary-note {
+      padding: 12px;
+      border-left: 4px solid var(--amber);
+      border-radius: 6px;
+      background: var(--amber-soft);
+      color: #523200;
+      font-size: 12px;
+    }
+
+    .hidden { display: none !important; }
+
+    .disclaimer {
+      border-left: 4px solid var(--amber);
+      background: var(--amber-soft);
+      padding: 12px;
+      border-radius: 6px;
+      color: #523200;
+    }
+
+    .print-footer {
+      display: none;
+    }
+
+    .last-saved {
+      color: var(--muted);
+      font-size: 12px;
+      margin-left: auto;
+    }
+
+    @media print {
+      @page { size: A4 landscape; margin: 12mm; }
+      body { min-width: 0; background: #fff; padding-bottom: 22mm; }
+      .sidebar, .toolbar, .tabs, .summary, .no-print { display: none !important; }
+      .app { display: block; }
+      .main { padding: 0; overflow: visible; }
+      .card, .report-section { box-shadow: none; break-inside: avoid; }
+      .executive-cover {
+        min-height: 154mm;
+        page-break-after: always;
+      }
+      .executive-cover > h2 {
+        display: none;
+      }
+      .summary-hero,
+      .summary-detail,
+      .summary-metric,
+      .summary-score-card {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .summary-title {
+        font-size: 32px;
+      }
+      .summary-metrics {
+        grid-template-columns: repeat(6, 1fr);
+      }
+      #assessmentView { display: none !important; }
+      #reportView { display: block !important; }
+      table { page-break-inside: auto; }
+      tr { page-break-inside: avoid; }
+      .print-hide { display: none !important; }
+      .print-footer {
+        display: block;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding-top: 6px;
+        border-top: 1px solid #cfd7df;
+        background: #fff;
+        color: #4f5d6b;
+        font-size: 10px;
+        line-height: 1.35;
+      }
+      .print-footer strong {
+        color: #17212b;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>UAE HSE Compliance Analysis Tool</h1>
+        <p>Desktop assessment checklist with local autosave</p>
+      </div>
+      <div class="creator" aria-label="Creator information">
+        <strong>Created by Taner Cetinkaya</strong>
+        <a href="https://www.linkedin.com/in/tanercetinkaya" target="_blank" rel="noopener noreferrer">www.linkedin.com/in/tanercetinkaya</a>
+      </div>
+      <div id="moduleList" class="module-list" aria-label="Compliance modules"></div>
+    </aside>
+
+    <main class="main">
+      <section class="toolbar no-print" aria-label="Filters and actions">
+        <div class="toolbar-row">
+          <div>
+            <label for="searchBox">Search checklist</label>
+            <input id="searchBox" type="search" placeholder="Search questions, notes, actions or references">
+          </div>
+          <div>
+            <label for="moduleFilter">Module filter</label>
+            <select id="moduleFilter"></select>
+          </div>
+          <div>
+            <label for="statusFilter">Status</label>
+            <select id="statusFilter">
+              <option value="">All statuses</option>
+              <option>Compliant</option>
+              <option>Partially Compliant</option>
+              <option>Non-Compliant</option>
+              <option>Not Applicable</option>
+            </select>
+          </div>
+          <div>
+            <label for="riskFilter">Risk level</label>
+            <select id="riskFilter">
+              <option value="">All risk levels</option>
+              <option>Critical</option>
+              <option>High</option>
+              <option>Medium</option>
+              <option>Low</option>
+            </select>
+          </div>
+          <div>
+            <label for="actionStatusFilter">Action status</label>
+            <select id="actionStatusFilter">
+              <option value="">All action statuses</option>
+              <option>Open</option>
+              <option>In Progress</option>
+              <option>Closed</option>
+              <option>Verified</option>
+            </select>
+          </div>
+        </div>
+        <div class="toolbar-actions">
+          <label class="check-row"><input id="overdueOnly" type="checkbox"> Overdue only</label>
+          <label class="check-row"><input id="nonCompliantOnly" type="checkbox"> Non-compliant only</label>
+          <label class="check-row"><input id="criticalHighOnly" type="checkbox"> Critical/high only</label>
+          <button id="collapseToggle" type="button">Collapse active module</button>
+          <button id="exportJson" type="button">Export JSON</button>
+          <button id="importButton" type="button">Import JSON</button>
+          <input id="importFile" class="hidden" type="file" accept="application/json,.json">
+          <button id="exportCsv" type="button">Export CSV</button>
+          <button id="printReport" type="button" class="primary">Print report</button>
+          <button id="resetAssessment" type="button" class="danger">Clear/reset</button>
+          <span id="lastSaved" class="last-saved">Not saved yet</span>
+        </div>
+      </section>
+
+      <nav class="tabs no-print" aria-label="Views">
+        <button id="assessmentTab" class="tab active" type="button">Assessment</button>
+        <button id="reportTab" class="tab" type="button">Report</button>
+      </nav>
+
+      <section id="assessmentView">
+        <section class="card">
+          <div class="card-title">
+            <div>
+              <h2>Assessment Profile</h2>
+              <p class="muted small">Saved locally in this browser and included in exported JSON.</p>
+            </div>
+          </div>
+          <div id="profileForm" class="profile-grid"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">
+            <div>
+              <h2 id="activeModuleTitle">Checklist</h2>
+              <p id="activeModuleMeta" class="muted small"></p>
+            </div>
+            <div class="muted small" id="renderCount"></div>
+          </div>
+          <div id="checklistContainer" class="item-list"></div>
+        </section>
+      </section>
+
+      <section id="reportView" class="hidden">
+        <section class="report-section executive-cover">
+          <h2>Executive Summary</h2>
+          <div id="executiveSummary"></div>
+        </section>
+        <section class="report-section">
+          <h2>Module Score Summary</h2>
+          <div id="moduleSummary"></div>
+        </section>
+        <section class="report-section">
+          <h2>Critical and High Findings</h2>
+          <div id="criticalHighTable"></div>
+        </section>
+        <section class="report-section">
+          <h2>Action Plan</h2>
+          <div id="actionPlanTable"></div>
+        </section>
+        <section class="report-section print-hide">
+          <h2>Full Detailed Checklist</h2>
+          <div id="fullChecklistTable"></div>
+        </section>
+        <section class="report-section">
+          <h2>Important Disclaimer</h2>
+          <p class="disclaimer">This tool is a practical HSE compliance analysis aid for UAE workplaces. It does not replace legal advice, authority approvals, Civil Defence requirements, free-zone rules, or emirate-specific regulatory obligations. The legal register must be reviewed and maintained by the organisation.</p>
+        </section>
+        <footer class="print-footer">
+          <strong>Created by Taner Cetinkaya</strong> - www.linkedin.com/in/tanercetinkaya<br>
+          Disclaimer: This printout is not a legal document and must not be used as legal advice or as a complete legal register. It is a practical aid to help HSE professionals analyse workplace compliance, identify gaps, and plan follow-up actions. Legal obligations, authority approvals, Civil Defence requirements, free-zone rules, and emirate-specific requirements must be validated by the organisation.
+        </footer>
+      </section>
+    </main>
+
+    <aside class="summary">
+      <section class="summary-card">
+        <div class="muted small">Overall compliance</div>
+        <div id="overallScore" class="score">0%</div>
+        <div class="progress"><span id="overallProgress"></span></div>
+        <div id="overallRating" class="rating">Not assessed</div>
+      </section>
+      <section class="summary-card">
+        <h3>Key Indicators</h3>
+        <div class="metric-grid" style="margin-top:10px">
+          <div class="metric"><strong id="criticalNC">0</strong><span class="small muted">Critical non-compliances</span></div>
+          <div class="metric"><strong id="highNC">0</strong><span class="small muted">High non-compliances</span></div>
+          <div class="metric"><strong id="openActions">0</strong><span class="small muted">Open actions</span></div>
+          <div class="metric"><strong id="overdueActions">0</strong><span class="small muted">Overdue actions</span></div>
+        </div>
+      </section>
+      <section class="summary-card">
+        <h3>Active Module</h3>
+        <div id="activeModuleScore" class="score" style="font-size:30px;margin-top:8px">0%</div>
+        <div class="progress"><span id="moduleProgress"></span></div>
+        <p id="activeModuleSummary" class="small muted"></p>
+      </section>
+      <section class="summary-card">
+        <h3>Reference Approach</h3>
+        <p class="small muted">Checklist references are category-level only until the organisation validates exact article-level obligations.</p>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    'use strict';
+
+    const SCHEMA_VERSION = '1.0.0';
+    const STORAGE_KEY = 'uae-hse-compliance-assessment-v1';
+    const statuses = ['Compliant', 'Partially Compliant', 'Non-Compliant', 'Not Applicable'];
+    const actionStatuses = ['N/A', 'Open', 'In Progress', 'Closed', 'Verified'];
+    const riskWeights = { Critical: 4, High: 3, Medium: 2, Low: 1 };
+    const statusScores = { Compliant: 100, 'Partially Compliant': 50, 'Non-Compliant': 0 };
+
+    const legalRefs = {
+      governance: 'UAE Federal Labour Law; Cabinet Resolution No. 1 of 2022; Ministerial Resolution No. 44 of 2022; Free-zone authority requirements where applicable',
+      risk: 'Cabinet Resolution No. 1 of 2022; Ministerial Resolution No. 44 of 2022; Abu Dhabi ADPHC / ADOSH Codes of Practice where applicable',
+      training: 'UAE Federal Labour Law; Cabinet Resolution No. 1 of 2022; Ministerial Resolution No. 44 of 2022',
+      welfare: 'UAE Federal Labour Law; Cabinet Resolution No. 1 of 2022; UAE Public Health Law; Dubai Municipality requirements where applicable',
+      heat: 'Ministerial Resolution No. 44 of 2022; UAE Federal Labour Law; emirate-specific authority requirements where applicable',
+      incident: 'UAE work injury / occupational disease reporting requirements; UAE Federal Labour Law; Civil Defence requirements where applicable',
+      emergency: 'UAE Fire and Life Safety Code of Practice; Dubai Civil Defence requirements where applicable; Civil Defence requirements where applicable',
+      fire: 'UAE Fire and Life Safety Code of Practice; Dubai Civil Defence requirements where applicable; Civil Defence requirements where applicable',
+      contractor: 'UAE Federal Labour Law; Cabinet Resolution No. 1 of 2022; Free-zone authority requirements where applicable',
+      permit: 'Cabinet Resolution No. 1 of 2022; UAE Fire and Life Safety Code of Practice; Abu Dhabi ADPHC / ADOSH Codes of Practice where applicable',
+      equipment: 'Cabinet Resolution No. 1 of 2022; Ministerial Resolution No. 44 of 2022',
+      electrical: 'Cabinet Resolution No. 1 of 2022; UAE Fire and Life Safety Code of Practice; Civil Defence requirements where applicable',
+      lifting: 'Cabinet Resolution No. 1 of 2022; Abu Dhabi ADPHC / ADOSH Codes of Practice where applicable',
+      traffic: 'UAE Federal Labour Law; Cabinet Resolution No. 1 of 2022; authority permits where applicable',
+      chemical: 'UAE environmental protection law; Cabinet Resolution No. 1 of 2022; Dubai Municipality requirements where applicable',
+      health: 'UAE Public Health Law; UAE work injury / occupational disease reporting requirements; UAE Federal Labour Law',
+      ppe: 'Cabinet Resolution No. 1 of 2022; Ministerial Resolution No. 44 of 2022',
+      ergonomics: 'UAE Federal Labour Law; Cabinet Resolution No. 1 of 2022',
+      accommodation: 'UAE Federal Labour Law; UAE Public Health Law; Civil Defence requirements where applicable',
+      environment: 'UAE environmental protection law; Dubai Municipality requirements where applicable; Free-zone authority requirements where applicable',
+      waste: 'UAE integrated waste management law; UAE environmental protection law; Dubai Municipality requirements where applicable',
+      water: 'UAE Public Health Law; Dubai Municipality requirements where applicable; Abu Dhabi ADPHC / ADOSH Codes of Practice where applicable',
+      food: 'UAE Public Health Law; Dubai Municipality requirements where applicable',
+      vulnerable: 'UAE Federal Labour Law; Cabinet Resolution No. 1 of 2022; UAE Public Health Law',
+      ev: 'UAE Fire and Life Safety Code of Practice; Civil Defence requirements where applicable; authority approvals where applicable'
+    };
+
+    const modules = [
+      ['M01', 'HSE Governance, Legal Register and Accountability', 'governance', ['HSE policy','Assigned accountability','Site-level HSE roles','Business-unit risk ownership','Escalation route','Management review','Legal and regulatory register','Federal legal requirements','Emirate-specific requirements','Free-zone requirements','Civil Defence requirements','Environmental permits','Compliance inspection and assurance records','Action tracking and overdue action escalation','Evidence retention','Management reporting']],
+      ['M02', 'Risk Assessment and Control of Work', 'risk', ['Activity risk assessments','Site risk profile','Job safety analysis','Dynamic risk assessment','Vulnerable persons','Hierarchy of control','Critical controls','Critical-control ownership','Critical-control verification','Management of change','SOPs','Method statements','Supervision','Pre-task briefing']],
+      ['M03', 'HSE Training, Competence and Awareness', 'training', ['New employee induction','Contractor induction','Visitor briefing','Site-specific emergency information','Job-specific competence','Equipment operator competence','Driver competence','Electrician competence','Lifting supervisor / rigger competence','First aider and fire warden training','Refresher training','Toolbox talks','Training matrix','Attendance records','Multilingual communication','Safety alerts and lessons learned']],
+      ['M04', 'Workplace Conditions, Housekeeping and Welfare', 'welfare', ['Cleanliness','Safe access and egress','Lighting','Ventilation','Temperature','Pest control','Storage discipline','Trip hazards','Blocked walkways','Spill control','Drinking water','Toilets and washing facilities','Rest areas','Pantry areas','Changing rooms and lockers','Mandatory signage','Emergency signage','Hazard signage']],
+      ['M05', 'Heat Stress and Outdoor Work', 'heat', ['Midday break compliance','Shaded rest areas','Drinking water','Cooling arrangements','First aid readiness','Heat-stress risk assessment','Work-rest planning','Acclimatisation','Supervision during high heat','Heat exhaustion and heat stroke response','Worker communication']],
+      ['M06', 'Incident, Near Miss and Occupational Disease Management', 'incident', ['Incident reporting','Near miss reporting','Unsafe condition reporting','Anonymous reporting option','Statutory notification','Medical authority notification','Police notification','MoHRE notification','Civil Defence notification where applicable','Investigation process','Evidence preservation','Root cause analysis','Corrective actions','Action owner and due date','Effectiveness review','Occupational disease reporting','Lessons learned']],
+      ['M07', 'Emergency Preparedness and First Aid', 'emergency', ['Emergency plan','Fire emergency','Medical emergency','Chemical spill','Gas leak','Power failure','Severe weather','Security/public disturbance','First-aid boxes','Trained first aiders','Ambulance access','Fire wardens','Floor marshals','Emergency drills','Drill reports','Emergency lights','Exit signs','Spill kits','AED where applicable','Emergency contact list','Muster point signage']],
+      ['M08', 'Fire and Life Safety', 'fire', ['Civil Defence approvals','Valid fire certificates','Fire maintenance contracts','Fire alarm panel','Detectors','Manual call points','Alarm audibility','Fire extinguishers','Hose reels','Sprinklers','Fire pumps','Suppression systems','Emergency exits','Exit routes','Staircases','Evacuation maps','Assembly points','Smoking control','Flammable storage','Hot work fire prevention','Fire system maintenance','Fire warden readiness']],
+      ['M09', 'Contractor, FM and Project Work Control', 'contractor', ['Contractor prequalification','Trade licence','Insurance','Competence evidence','Contractor HSE plan','Mobilisation','Contractor induction','Site rules','Emergency briefing','Method statement review','Risk assessment review','Interface risks','Responsible supervisor','Site monitoring','Unsafe act intervention','Work completion handover','Waste removal','Area reinstatement','Defect close-out']],
+      ['M10', 'Permit-to-Work and High-Risk Activities', 'permit', ['PTW procedure','Permit issuer competence','Permit receiver competence','Permit validity','Permit closure','Hot work','Work at height','Confined space','Electrical isolation','Excavation','Lifting operation','Fire watch','Gas cylinder control','Fall protection','Scaffold control','MEWP control','LOTO','Atmosphere testing','Rescue arrangements','Utility scan','Exclusion zones']],
+      ['M11', 'Machinery, Equipment and Tool Safety', 'equipment', ['Machine guarding','Fixed guards','Interlocks','Emergency stops','Rotating parts','Equipment pre-use checks','Periodic inspection','Defect tagging','Maintenance records','Portable electrical tools','Abrasive wheels','Hand tools','Battery tools','Energy isolation','Lockout/tagout','Preventive maintenance','Operator authorisation']],
+      ['M12', 'Electrical Safety', 'electrical', ['Fixed electrical installations','Distribution boards','Labelling','Access clearance','Electrical rooms','Portable electrical equipment','Extension leads','Cable condition','Temporary power','RCD/ELCB protection','Weather protection','Competent electricians','Electrical permits','Isolation and test-before-touch','EV charging electrical interface where applicable']],
+      ['M13', 'Lifting Operations and Material Handling', 'lifting', ['Crane certificate','Forklift certificate','Hoist certificate','Lifting accessory inspection','Slings and shackles','Safe working load markings','Lift plan','Load weight confirmation','Ground condition','Exclusion zone','Operator licence','Rigger competence','Banksman/signalman','Forklift pedestrian separation','Speed control','Reversing alarms','Load security','Manual handling','Mechanical aids']],
+      ['M14', 'Vehicle, Traffic and Journey Management', 'traffic', ['Site traffic plan','Pedestrian routes','Vehicle routes','Reversing control','Loading and unloading zones','Driver licence','Defensive driving','Vehicle registration','Vehicle insurance','Vehicle maintenance','Tyre condition','Emergency kit','Journey planning','Route risk assessment','Rest breaks','Driver fatigue','Night driving','Consecutive trips','Roadside work','Traffic diversion','High-visibility clothing','Authority permits']],
+      ['M15', 'Hazardous Materials and Chemical Safety', 'chemical', ['Chemical inventory','SDS availability','Approved chemical list','Quantity control','Chemical labelling','Segregated storage','Secondary containment','Ventilation','Flammable cabinet','Chemical handling','PPE','Decanting control','Exposure control','Spill kits','Spill response','Hazardous waste disposal','Used oil','Solvents','Batteries','Paint waste','Contaminated rags','E-waste']],
+      ['M16', 'Occupational Health, Hygiene and Medical Surveillance', 'health', ['Medical fitness','Pre-placement checks','Role-specific fitness','Return-to-work assessment','Noise exposure','Vibration exposure','Dust exposure','Fume exposure','Chemical exposure','Heat exposure','Biological exposure','Medical surveillance','Health records','Confidentiality','Communicable disease control','Worker wellbeing','Fatigue','Stress','Violence/harassment reporting route']],
+      ['M17', 'PPE Management', 'ppe', ['Task-based PPE assessment','PPE selection','PPE availability','Correct size','Replacement stock','PPE conformity','Manufacturer instructions','PPE use','Supervision','PPE signage','PPE cleaning','PPE storage','PPE inspection','Specialist PPE','Respiratory protection','Fall arrest','Arc flash PPE','Chemical gloves','Hearing protection']],
+      ['M18', 'Ergonomics and Manual Handling', 'ergonomics', ['Office ergonomics','Desk setup','Display screen position','Chair condition','Posture awareness','Load weight','Manual handling frequency','Awkward posture','Mechanical aids','Repetitive work','Task rotation','Warehouse ergonomics','Workshop ergonomics','Musculoskeletal symptom reporting','Safe lifting training']],
+      ['M19', 'Labour Accommodation and Worker Welfare', 'accommodation', ['Accommodation applicability','Worker register','Room conditions','Ventilation','Sanitation','Drinking water','Waste control','Pest control','Fire alarm','Extinguishers','Emergency exits','Accommodation drills','Kitchen condition','Food storage','Maintenance defects','Electrical safety','Grievance/reporting channel']],
+      ['M20', 'Environmental Management', 'environment', ['Environmental legal register','Environmental permits','Authority approvals','Air emissions','Dust','Fumes','Generator emissions','Paint booth emissions','Vehicle idling','Noise','Soil and groundwater protection','Spill prevention','Bunding','Underground tanks','Water and wastewater','Trade effluent','Washing areas','Drainage','Oil interceptors','Energy and water use','Environmental objectives']],
+      ['M21', 'Waste Management', 'waste', ['Waste segregation','General waste','Recyclables','Hazardous waste','Liquid waste','Construction and demolition waste','Waste storage','Labelled bins','Covered containers','Secondary containment','Licensed waste contractor','Approved disposal facility','Waste transfer notes','Used oil collection','Battery disposal','E-waste disposal','Waste quantity records']],
+      ['M22', 'Water Hygiene, Legionella and Indoor Environmental Quality', 'water', ['Water tank cleaning','Water tank disinfection','Water tank inspection','Legionella control','Cooling towers','Showers','Stagnant water','Water testing','HVAC hygiene','Filter cleaning','Condensate drains','Indoor air complaints','Drinking water potability','Water dispenser cleaning','Pest control','Temperature','Humidity','Ventilation','Odour','Mould']],
+      ['M23', 'Food Handling and Pantry Areas', 'food', ['Pantry hygiene','Pest control','Food waste','Food storage','Food handler hygiene','Illness reporting','Refrigeration temperature','Expired food','Catering contractor approval','Food safety certificates','Delivery control','Cleaning chemical segregation','SDS for cleaning chemicals']],
+      ['M24', 'People of Determination, Vulnerable Workers and Special Groups', 'vulnerable', ['Accessible routes','Emergency evacuation assistance','Personal Emergency Evacuation Plan','New and expectant mothers','Task adjustment','Juvenile worker restrictions','Young worker supervision','Visitor safety','Public safety','Medical restrictions','Modified duties','Return-to-work controls','Violence/harassment reporting route']],
+      ['M25', 'EV, Battery and High-Voltage Safety where applicable', 'ev', ['EV charger approval','Charger installation','Electrical protection','Charging area signage','High-voltage warning','Restricted access','Competent personnel','Damaged battery quarantine','Battery thermal event response','Battery storage ventilation','Emergency isolation','Fire response','Civil Defence coordination','Towing and recovery controls','Insulated tools','High-voltage LOTO','Exclusion zone','Rescue hook/mat','Customer/public interface']]
+    ].map(([id, name, refKey, subtopics]) => ({ id, name, refKey, subtopics }));
+
+    const profileFields = [
+      ['title', 'Assessment title', 'text'],
+      ['company', 'Company / business unit', 'text'],
+      ['siteName', 'Site name', 'text'],
+      ['emirate', 'Emirate', 'select', ['Abu Dhabi','Dubai','Sharjah','Ajman','Umm Al Quwain','Ras Al Khaimah','Fujairah']],
+      ['siteType', 'Site type', 'select', ['Office','Showroom','Workshop','Warehouse','Logistics Yard','Construction / Project Site','Labour Accommodation','Retail','Mixed Use','Other']],
+      ['assessor', 'Assessor name', 'text'],
+      ['assessmentDate', 'Date of assessment', 'date'],
+      ['freeZone', 'Free zone / mainland indicator', 'select', ['Mainland','Free zone','Mixed / multiple','To be confirmed']],
+      ['civilDefence', 'Civil Defence applicability', 'select', ['Applicable','Not applicable','To be confirmed']],
+      ['environmentalPermit', 'Environmental permit applicability', 'select', ['Applicable','Not applicable','To be confirmed']],
+      ['scope', 'Assessment scope', 'textarea', null, 'span-4'],
+      ['authorityNotes', 'Applicable authority notes', 'textarea', null, 'span-4']
+    ];
+
+    let state = createDefaultState();
+    let activeModuleId = modules[0].id;
+    let collapsedModules = new Set();
+    let currentView = 'assessment';
+    let saveTimer = null;
+
+    const els = {};
+
+    document.addEventListener('DOMContentLoaded', () => {
+      cacheElements();
+      loadState();
+      renderProfile();
+      renderModuleFilter();
+      renderModuleNav();
+      bindEvents();
+      renderAll();
+    });
+
+    function cacheElements() {
+      ['moduleList','profileForm','checklistContainer','activeModuleTitle','activeModuleMeta','renderCount','overallScore','overallProgress','overallRating','criticalNC','highNC','openActions','overdueActions','activeModuleScore','moduleProgress','activeModuleSummary','lastSaved','searchBox','moduleFilter','statusFilter','riskFilter','actionStatusFilter','overdueOnly','nonCompliantOnly','criticalHighOnly','collapseToggle','assessmentTab','reportTab','assessmentView','reportView','executiveSummary','moduleSummary','criticalHighTable','actionPlanTable','fullChecklistTable','importFile'].forEach(id => els[id] = document.getElementById(id));
+    }
+
+    function createDefaultState() {
+      const today = new Date().toISOString().slice(0, 10);
+      const items = {};
+      modules.forEach(module => {
+        module.subtopics.forEach((subtopic, index) => {
+          const id = `${module.id}-Q${String(index + 1).padStart(2, '0')}`;
+          items[id] = {
+            id,
+            moduleId: module.id,
+            subtopic,
+            questionText: makeQuestion(subtopic),
+            riskLevel: defaultRisk(module.id, subtopic),
+            governanceClassification: defaultGovernance(module.id, subtopic),
+            legalGovernanceReference: legalRefs[module.refKey],
+            status: 'Not Applicable',
+            notes: '',
+            requiredAction: '',
+            owner: '',
+            dueDate: '',
+            actionStatus: 'N/A',
+            evidenceReference: '',
+            followUpNotes: ''
+          };
+        });
+      });
+      return {
+        schemaVersion: SCHEMA_VERSION,
+        moduleApplicability: Object.fromEntries(modules.map(module => [module.id, true])),
+        profile: {
+          title: 'UAE HSE Compliance Assessment',
+          company: '',
+          siteName: '',
+          emirate: 'Dubai',
+          siteType: 'Office',
+          assessor: '',
+          assessmentDate: today,
+          scope: '',
+          authorityNotes: '',
+          freeZone: 'To be confirmed',
+          civilDefence: 'To be confirmed',
+          environmentalPermit: 'To be confirmed'
+        },
+        items,
+        lastSaved: ''
+      };
+    }
+
+    function makeQuestion(subtopic) {
+      return `Is ${subtopic.toLowerCase()} adequately defined, implemented, evidenced and reviewed for this site?`;
+    }
+
+    function defaultRisk(moduleId, subtopic) {
+      const criticalTerms = ['fire','emergency','confined','electrical isolation','loto','high-voltage','rescue','statutory notification','civil defence','thermal event','exit','alarm','sprinklers','fire pumps'];
+      const highTerms = ['permit','lifting','chemical','hazardous','heat','work at height','driver','crane','forklift','medical','violence','battery','traffic','spill','guarding'];
+      const text = `${moduleId} ${subtopic}`.toLowerCase();
+      if (criticalTerms.some(term => text.includes(term))) return 'Critical';
+      if (highTerms.some(term => text.includes(term))) return 'High';
+      if (['M02','M05','M08','M10','M12','M13','M15','M25'].includes(moduleId)) return 'High';
+      if (['M01','M03','M06','M07','M09','M11','M14','M16','M17','M19','M20','M21','M22','M24'].includes(moduleId)) return 'Medium';
+      return 'Low';
+    }
+
+    function defaultGovernance(moduleId, subtopic) {
+      const text = subtopic.toLowerCase();
+      if (text.includes('legal') || text.includes('permit') || text.includes('approval') || text.includes('certificate') || text.includes('statutory')) return 'Legal non-compliance';
+      if (defaultRisk(moduleId, subtopic) === 'Critical') return 'Critical control failure';
+      if (text.includes('record') || text.includes('matrix') || text.includes('sds') || text.includes('register') || text.includes('plan')) return 'Documentation gap';
+      if (text.includes('supervision') || text.includes('briefing') || text.includes('communication') || text.includes('training')) return 'Behavioural / supervision issue';
+      if (['M04','M08','M11','M12','M13','M15','M19','M20','M21','M22','M23','M25'].includes(moduleId)) return 'Physical condition issue';
+      return 'Management system weakness';
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return;
+      try {
+        const imported = JSON.parse(saved);
+        mergeImportedState(imported);
+      } catch (error) {
+        console.warn('Saved assessment could not be loaded.', error);
+      }
+    }
+
+    function mergeImportedState(imported) {
+      const base = createDefaultState();
+      state = {
+        ...base,
+        schemaVersion: imported.schemaVersion || 'legacy',
+        moduleApplicability: { ...base.moduleApplicability, ...(imported.moduleApplicability || {}) },
+        profile: { ...base.profile, ...(imported.profile || {}) },
+        items: base.items,
+        lastSaved: imported.lastSaved || ''
+      };
+      Object.keys(imported.items || {}).forEach(id => {
+        if (state.items[id]) state.items[id] = { ...state.items[id], ...imported.items[id], id };
+      });
+      Object.values(state.items).forEach(item => {
+        if (!item.status) item.status = 'Not Applicable';
+        if (item.status === 'Not Applicable') item.actionStatus = 'N/A';
+        if (item.status !== 'Not Applicable' && item.actionStatus === 'N/A') item.actionStatus = 'Open';
+      });
+    }
+
+    function bindEvents() {
+      els.moduleList.addEventListener('click', event => {
+        if (event.target.matches('[data-module-applicable]')) return;
+        const button = event.target.closest('[data-module-id]');
+        if (!button) return;
+        activeModuleId = button.dataset.moduleId;
+        els.moduleFilter.value = activeModuleId;
+        renderAll();
+      });
+
+      els.moduleList.addEventListener('change', event => {
+        const toggle = event.target.closest('[data-module-applicable]');
+        if (!toggle) return;
+        state.moduleApplicability[toggle.dataset.moduleApplicable] = toggle.checked;
+        saveSoon();
+        renderAll();
+      });
+
+      els.profileForm.addEventListener('input', event => {
+        const field = event.target.dataset.profileField;
+        if (!field) return;
+        state.profile[field] = event.target.value;
+        saveSoon();
+        renderSummary();
+      });
+
+      els.checklistContainer.addEventListener('input', handleChecklistInput);
+      els.checklistContainer.addEventListener('change', handleChecklistInput);
+
+      ['searchBox','moduleFilter','statusFilter','riskFilter','actionStatusFilter','overdueOnly','nonCompliantOnly','criticalHighOnly'].forEach(id => {
+        els[id].addEventListener('input', () => {
+          if (id === 'moduleFilter' && els.moduleFilter.value) activeModuleId = els.moduleFilter.value;
+          renderAll();
+        });
+      });
+
+      document.getElementById('collapseToggle').addEventListener('click', () => {
+        if (collapsedModules.has(activeModuleId)) collapsedModules.delete(activeModuleId);
+        else collapsedModules.add(activeModuleId);
+        renderChecklist();
+      });
+
+      document.getElementById('exportJson').addEventListener('click', exportJson);
+      document.getElementById('importButton').addEventListener('click', () => els.importFile.click());
+      els.importFile.addEventListener('change', importJson);
+      document.getElementById('exportCsv').addEventListener('click', exportCsv);
+      document.getElementById('printReport').addEventListener('click', () => {
+        showView('report');
+        setTimeout(() => window.print(), 100);
+      });
+      document.getElementById('resetAssessment').addEventListener('click', resetAssessment);
+      els.assessmentTab.addEventListener('click', () => showView('assessment'));
+      els.reportTab.addEventListener('click', () => showView('report'));
+    }
+
+    function handleChecklistInput(event) {
+      const target = event.target;
+      const id = target.dataset.itemId;
+      const field = target.dataset.field;
+      if (!id || !field || !state.items[id]) return;
+      state.items[id][field] = target.value;
+      if (field === 'status') {
+        if (target.value === 'Not Applicable') {
+          state.items[id].actionStatus = 'N/A';
+        } else if (state.items[id].actionStatus === 'N/A') {
+          state.items[id].actionStatus = target.value === 'Compliant' && !state.items[id].requiredAction ? 'Verified' : 'Open';
+        } else if (target.value === 'Compliant' && !state.items[id].requiredAction) {
+          state.items[id].actionStatus = 'Verified';
+        }
+      }
+      saveSoon();
+      renderSummary();
+      renderModuleNav();
+      if (['status','riskLevel','actionStatus','dueDate'].includes(field)) renderChecklist();
+    }
+
+    function renderAll() {
+      renderModuleFilter();
+      renderModuleNav();
+      renderChecklist();
+      renderSummary();
+      if (currentView === 'report') renderReport();
+    }
+
+    function renderProfile() {
+      els.profileForm.innerHTML = profileFields.map(([key, label, type, options, span]) => {
+        const value = escapeHtml(state.profile[key] || '');
+        const control = type === 'select'
+          ? `<select data-profile-field="${key}">${options.map(opt => `<option${opt === state.profile[key] ? ' selected' : ''}>${escapeHtml(opt)}</option>`).join('')}</select>`
+          : type === 'textarea'
+            ? `<textarea data-profile-field="${key}">${value}</textarea>`
+            : `<input data-profile-field="${key}" type="${type}" value="${value}">`;
+        return `<div class="${span || ''}"><label>${label}</label>${control}</div>`;
+      }).join('');
+    }
+
+    function renderModuleFilter() {
+      els.moduleFilter.innerHTML = '<option value="">All applicable modules</option>' + modules.map(module => {
+        const suffix = isModuleApplicable(module.id) ? '' : ' (Not applicable)';
+        return `<option value="${module.id}">${module.id} - ${escapeHtml(module.name)}${suffix}</option>`;
+      }).join('');
+      els.moduleFilter.value = activeModuleId;
+    }
+
+    function renderModuleNav() {
+      const scores = scoreAllModules();
+      els.moduleList.innerHTML = modules.map(module => {
+        const score = scores[module.id].percentage;
+        const active = module.id === activeModuleId ? ' active' : '';
+        const applicable = isModuleApplicable(module.id);
+        const muted = applicable ? '' : ' not-applicable';
+        const scoreText = applicable ? formatPercent(score) : 'N/A';
+        return `
+          <div class="module-row">
+            <button class="module-button${active}${muted}" type="button" data-module-id="${module.id}" title="${escapeHtml(module.name)}">
+              <span>${module.id} ${escapeHtml(module.name)}</span>
+              <span class="module-score">${scoreText}</span>
+            </button>
+            <label class="module-applicability" title="Include this module in assessment scoring">
+              <input type="checkbox" data-module-applicable="${module.id}" ${applicable ? 'checked' : ''} aria-label="${escapeHtml(module.name)} applicable">
+            </label>
+          </div>`;
+      }).join('');
+    }
+
+    function renderChecklist() {
+      const module = modules.find(m => m.id === activeModuleId) || modules[0];
+      const activeApplicable = isModuleApplicable(activeModuleId);
+      const filters = getFilters();
+      const filtered = getFilteredItems(filters);
+      const moduleFiltered = filters.moduleId === ''
+        ? filtered
+        : filtered.filter(item => item.moduleId === activeModuleId);
+      const visible = filters.moduleId === '' && (filters.search || filters.status || filters.risk || filters.actionStatus || filters.overdueOnly || filters.nonCompliantOnly || filters.criticalHighOnly)
+        ? filtered
+        : moduleFiltered;
+
+      els.activeModuleTitle.textContent = filters.moduleId === '' && visible.length !== moduleFiltered.length ? 'Filtered Checklist Results' : `${module.id} - ${module.name}`;
+      els.activeModuleMeta.textContent = `${module.subtopics.length} baseline questions in active module. ${activeApplicable ? 'Included in assessment scoring.' : 'Marked not applicable and excluded from scoring.'} Legal references are category-level.`;
+      els.renderCount.textContent = `${visible.length} item${visible.length === 1 ? '' : 's'} shown`;
+      els.collapseToggle.textContent = collapsedModules.has(activeModuleId) ? 'Expand active module' : 'Collapse active module';
+
+      const applicabilityPanel = `
+        <div class="applicability-panel">
+          <div>
+            <strong>Module applicability</strong>
+            <div class="small muted">Switch off this main topic when it does not apply to this site or assessment scope.</div>
+          </div>
+          <label><input type="checkbox" data-active-module-applicable="${activeModuleId}" ${activeApplicable ? 'checked' : ''}> Applicable to this assessment</label>
+        </div>`;
+
+      if (!activeApplicable && !filters.search && filters.moduleId !== '') {
+        els.checklistContainer.innerHTML = applicabilityPanel + '<p class="muted">This module is marked not applicable. Its checklist items are retained but excluded from scoring, findings and action counts.</p>';
+        bindActiveApplicabilityToggle();
+        return;
+      }
+
+      if (collapsedModules.has(activeModuleId) && filters.moduleId !== '') {
+        els.checklistContainer.innerHTML = applicabilityPanel + '<p class="muted">Active module is collapsed.</p>';
+        bindActiveApplicabilityToggle();
+        return;
+      }
+
+      els.checklistContainer.innerHTML = applicabilityPanel + (visible.length
+        ? visible.map(renderItem).join('')
+        : '<p class="muted">No checklist items match the current filters.</p>');
+      bindActiveApplicabilityToggle();
+    }
+
+    function renderItem(item) {
+      const failClass = item.riskLevel === 'Critical' && item.status === 'Non-Compliant' ? ' critical-fail' : '';
+      const notApplicableClass = item.status === 'Not Applicable' ? ' not-applicable' : '';
+      const notApplicablePill = item.status === 'Not Applicable' ? '<span class="pill risk-NotApplicable">Details collapsed</span>' : '';
+      return `
+        <article class="item${failClass}${notApplicableClass}" data-row-id="${item.id}">
+          <div class="item-head">
+            <div class="item-id">${item.id}<br>${escapeHtml(item.subtopic)}</div>
+            <div>
+              <div class="question">${escapeHtml(item.questionText)}</div>
+              <div class="meta">
+                <span class="pill risk-${item.riskLevel}">${item.riskLevel}</span>
+                <span class="pill">${escapeHtml(item.governanceClassification)}</span>
+                ${notApplicablePill}
+              </div>
+            </div>
+            <div>
+              <label>Status</label>
+              ${selectField(item, 'status', ['', ...statuses], 'Select status')}
+            </div>
+            <div>
+              <label>Action status</label>
+              ${selectField(item, 'actionStatus', actionStatuses)}
+            </div>
+          </div>
+          <div class="item-body">
+            <div>
+              <label>Risk level</label>
+              ${selectField(item, 'riskLevel', ['Critical','High','Medium','Low'])}
+            </div>
+            <div>
+              <label>Governance classification</label>
+              ${selectField(item, 'governanceClassification', ['Legal non-compliance','Critical control failure','Management system weakness','Physical condition issue','Behavioural / supervision issue','Documentation gap','Improvement opportunity'])}
+            </div>
+            <div>
+              <label>Action owner</label>
+              <input data-item-id="${item.id}" data-field="owner" value="${escapeHtml(item.owner)}">
+            </div>
+            <div>
+              <label>Due date</label>
+              <input data-item-id="${item.id}" data-field="dueDate" type="date" value="${escapeHtml(item.dueDate)}">
+            </div>
+            <div class="field-wide">
+              <label>Evidence / observation notes</label>
+              <textarea data-item-id="${item.id}" data-field="notes">${escapeHtml(item.notes)}</textarea>
+            </div>
+            <div class="field-wide">
+              <label>Required action</label>
+              <textarea data-item-id="${item.id}" data-field="requiredAction">${escapeHtml(item.requiredAction)}</textarea>
+            </div>
+            <div class="field-wide">
+              <label>Photo / evidence reference</label>
+              <input data-item-id="${item.id}" data-field="evidenceReference" value="${escapeHtml(item.evidenceReference)}">
+            </div>
+            <div class="field-wide">
+              <label>Follow-up notes</label>
+              <input data-item-id="${item.id}" data-field="followUpNotes" value="${escapeHtml(item.followUpNotes)}">
+            </div>
+            <div class="reference"><strong>Legal / governance reference:</strong> ${escapeHtml(item.legalGovernanceReference)}</div>
+          </div>
+        </article>`;
+    }
+
+    function bindActiveApplicabilityToggle() {
+      const toggle = els.checklistContainer.querySelector('[data-active-module-applicable]');
+      if (!toggle) return;
+      toggle.addEventListener('change', event => {
+        state.moduleApplicability[event.target.dataset.activeModuleApplicable] = event.target.checked;
+        saveSoon();
+        renderAll();
+      });
+    }
+
+    function selectField(item, field, options, placeholder) {
+      return `<select data-item-id="${item.id}" data-field="${field}">${options.map(option => {
+        const text = option || placeholder || '';
+        return `<option value="${escapeHtml(option)}"${option === item[field] ? ' selected' : ''}>${escapeHtml(text)}</option>`;
+      }).join('')}</select>`;
+    }
+
+    function renderSummary() {
+      const applicableItems = getApplicableItems();
+      const overall = scoreItems(applicableItems);
+      const moduleItems = Object.values(state.items).filter(item => item.moduleId === activeModuleId);
+      const moduleScore = scoreItems(moduleItems);
+      const indicators = getIndicators();
+      const rating = getRating(overall.percentage, indicators.criticalNC);
+
+      els.overallScore.textContent = formatPercent(overall.percentage);
+      els.overallProgress.style.width = `${Number.isFinite(overall.percentage) ? overall.percentage : 0}%`;
+      els.overallRating.textContent = rating;
+      els.overallRating.classList.toggle('warning', indicators.criticalNC > 0 || overall.percentage < 60);
+      els.criticalNC.textContent = indicators.criticalNC;
+      els.highNC.textContent = indicators.highNC;
+      els.openActions.textContent = indicators.openActions;
+      els.overdueActions.textContent = indicators.overdueActions;
+      els.activeModuleScore.textContent = isModuleApplicable(activeModuleId) ? formatPercent(moduleScore.percentage) : 'N/A';
+      els.moduleProgress.style.width = `${isModuleApplicable(activeModuleId) && Number.isFinite(moduleScore.percentage) ? moduleScore.percentage : 0}%`;
+      els.activeModuleSummary.textContent = isModuleApplicable(activeModuleId)
+        ? `${moduleScore.assessed} assessed, ${moduleScore.notApplicable} item-level not applicable, ${moduleItems.length} total baseline items.`
+        : `Module marked not applicable. ${moduleItems.length} retained baseline items are excluded from scoring.`;
+      els.lastSaved.textContent = state.lastSaved ? `Last saved: ${new Date(state.lastSaved).toLocaleString()}` : 'Not saved yet';
+    }
+
+    function scoreItems(items) {
+      let earned = 0;
+      let possible = 0;
+      let assessed = 0;
+      let notApplicable = 0;
+      items.forEach(item => {
+        if (item.status === 'Not Applicable') {
+          notApplicable += 1;
+          return;
+        }
+        if (!Object.prototype.hasOwnProperty.call(statusScores, item.status)) return;
+        const weight = riskWeights[item.riskLevel] || 1;
+        possible += 100 * weight;
+        earned += statusScores[item.status] * weight;
+        assessed += 1;
+      });
+      return { percentage: possible ? Math.round((earned / possible) * 100) : 0, assessed, notApplicable };
+    }
+
+    function scoreAllModules() {
+      return Object.fromEntries(modules.map(module => [module.id, scoreItems(Object.values(state.items).filter(item => item.moduleId === module.id))]));
+    }
+
+    function getIndicators() {
+      const today = dateOnly(new Date());
+      return getApplicableItems().reduce((acc, item) => {
+        if (item.status === 'Non-Compliant' && item.riskLevel === 'Critical') acc.criticalNC += 1;
+        if (item.status === 'Non-Compliant' && item.riskLevel === 'High') acc.highNC += 1;
+        if (item.requiredAction && !['N/A','Closed','Verified'].includes(item.actionStatus)) acc.openActions += 1;
+        if (item.requiredAction && !['N/A','Closed','Verified'].includes(item.actionStatus) && item.dueDate && item.dueDate < today) acc.overdueActions += 1;
+        return acc;
+      }, { criticalNC: 0, highNC: 0, openActions: 0, overdueActions: 0 });
+    }
+
+    function getRating(score, criticalNC) {
+      if (criticalNC > 0) return 'Critical Control Failure - Escalation Required';
+      if (score >= 90) return 'Strong';
+      if (score >= 75) return 'Generally Controlled';
+      if (score >= 60) return 'Improvement Required';
+      if (score > 0) return 'Weak / Unsatisfactory';
+      return 'Not assessed';
+    }
+
+    function getFilters() {
+      return {
+        search: els.searchBox.value.trim().toLowerCase(),
+        moduleId: els.moduleFilter.value,
+        status: els.statusFilter.value,
+        risk: els.riskFilter.value,
+        actionStatus: els.actionStatusFilter.value,
+        overdueOnly: els.overdueOnly.checked,
+        nonCompliantOnly: els.nonCompliantOnly.checked,
+        criticalHighOnly: els.criticalHighOnly.checked
+      };
+    }
+
+    function getFilteredItems(filters) {
+      const today = dateOnly(new Date());
+      return Object.values(state.items).filter(item => {
+        if (!filters.moduleId && !isModuleApplicable(item.moduleId)) return false;
+        if (filters.moduleId && item.moduleId !== filters.moduleId) return false;
+        if (filters.status && item.status !== filters.status) return false;
+        if (filters.risk && item.riskLevel !== filters.risk) return false;
+        if (filters.actionStatus && item.actionStatus !== filters.actionStatus) return false;
+        if (filters.nonCompliantOnly && item.status !== 'Non-Compliant') return false;
+        if (filters.criticalHighOnly && !['Critical','High'].includes(item.riskLevel)) return false;
+        if (filters.overdueOnly && !(item.requiredAction && !['Closed','Verified'].includes(item.actionStatus) && item.dueDate && item.dueDate < today)) return false;
+        if (filters.search) {
+          const haystack = [item.id, item.subtopic, item.questionText, item.legalGovernanceReference, item.notes, item.requiredAction, item.owner, item.evidenceReference, item.followUpNotes].join(' ').toLowerCase();
+          if (!haystack.includes(filters.search)) return false;
+        }
+        return true;
+      });
+    }
+
+    function showView(view) {
+      currentView = view;
+      els.assessmentView.classList.toggle('hidden', view !== 'assessment');
+      els.reportView.classList.toggle('hidden', view !== 'report');
+      els.assessmentTab.classList.toggle('active', view === 'assessment');
+      els.reportTab.classList.toggle('active', view === 'report');
+      if (view === 'report') renderReport();
+    }
+
+    function renderReport() {
+      const applicableItems = getApplicableItems();
+      const overall = scoreItems(applicableItems);
+      const indicators = getIndicators();
+      const rating = getRating(overall.percentage, indicators.criticalNC);
+      const applicableCount = modules.filter(module => isModuleApplicable(module.id)).length;
+      const notApplicableCount = modules.length - applicableCount;
+      const ratingClass = indicators.criticalNC > 0 || overall.percentage < 60 ? ' warning' : '';
+      els.executiveSummary.innerHTML = `
+        <div class="summary-cover">
+          <div class="summary-hero">
+            <div>
+              <p class="summary-kicker">UAE HSE Compliance Analysis Report</p>
+              <h1 class="summary-title">${escapeHtml(state.profile.title || 'UAE HSE Compliance Assessment')}</h1>
+              <p class="summary-subtitle">${escapeHtml(state.profile.company || 'Company not specified')} - ${escapeHtml(state.profile.siteName || 'Site not specified')} - ${escapeHtml(state.profile.emirate || 'Emirate not specified')}</p>
+            </div>
+            <div class="summary-score-card">
+              <span class="score-value">${formatPercent(overall.percentage)}</span>
+              <span class="score-label">Overall compliance</span>
+              <span class="summary-rating${ratingClass}">${escapeHtml(rating)}</span>
+            </div>
+          </div>
+          <div class="summary-details">
+            <div class="summary-detail"><span>Assessor</span><strong>${escapeHtml(state.profile.assessor || 'Not specified')}</strong></div>
+            <div class="summary-detail"><span>Assessment date</span><strong>${escapeHtml(state.profile.assessmentDate || 'Not specified')}</strong></div>
+            <div class="summary-detail"><span>Site type</span><strong>${escapeHtml(state.profile.siteType || 'Not specified')}</strong></div>
+            <div class="summary-detail"><span>Jurisdiction</span><strong>${escapeHtml(state.profile.freeZone || 'Not specified')}</strong></div>
+          </div>
+          <div class="summary-metrics">
+            <div class="summary-metric"><span>Applicable topics</span><strong>${applicableCount}</strong></div>
+            <div class="summary-metric"><span>Not applicable</span><strong>${notApplicableCount}</strong></div>
+            <div class="summary-metric"><span>Critical NC</span><strong>${indicators.criticalNC}</strong></div>
+            <div class="summary-metric"><span>High NC</span><strong>${indicators.highNC}</strong></div>
+            <div class="summary-metric"><span>Open actions</span><strong>${indicators.openActions}</strong></div>
+            <div class="summary-metric"><span>Overdue</span><strong>${indicators.overdueActions}</strong></div>
+          </div>
+          <div class="summary-note">
+            This report is a practical HSE compliance analysis aid. It highlights assessment status, risk findings and action priorities; it does not replace legal advice, authority approvals or organisation-maintained legal registers.
+          </div>
+        </div>`;
+
+      const scores = scoreAllModules();
+      els.moduleSummary.innerHTML = makeTable(['Module','Applicability','Score','Assessed','Item-level not applicable'], modules.map(module => [module.id + ' - ' + module.name, isModuleApplicable(module.id) ? 'Applicable' : 'Not applicable', isModuleApplicable(module.id) ? formatPercent(scores[module.id].percentage) : 'N/A', scores[module.id].assessed, scores[module.id].notApplicable]));
+      const criticalHigh = applicableItems.filter(item => ['Critical','High'].includes(item.riskLevel) && ['Non-Compliant','Partially Compliant'].includes(item.status));
+      els.criticalHighTable.innerHTML = makeTable(['ID','Module','Risk','Status','Finding','Required action','Owner','Due'], criticalHigh.map(item => [item.id, moduleName(item.moduleId), item.riskLevel, item.status, item.notes || 'Finding not recorded', item.requiredAction, item.owner, item.dueDate]));
+      const actions = applicableItems.filter(item => item.requiredAction || item.owner || item.dueDate);
+      els.actionPlanTable.innerHTML = makeTable(['ID','Question','Risk','Action','Owner','Due date','Action status','Follow-up'], actions.map(item => [item.id, item.questionText, item.riskLevel, item.requiredAction, item.owner, item.dueDate, item.actionStatus, item.followUpNotes]));
+      els.fullChecklistTable.innerHTML = makeTable(['ID','Applicability','Module','Subtopic','Question','Risk','Governance','Status','Reference','Notes','Evidence'], Object.values(state.items).map(item => [item.id, isModuleApplicable(item.moduleId) ? 'Applicable' : 'Not applicable', moduleName(item.moduleId), item.subtopic, item.questionText, item.riskLevel, item.governanceClassification, item.status, item.legalGovernanceReference, item.notes, item.evidenceReference]));
+    }
+
+    function makeTable(headers, rows) {
+      if (!rows.length) return '<p class="muted">No records to show.</p>';
+      return `<table><thead><tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(cell => `<td>${escapeHtml(String(cell || ''))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    }
+
+    function exportJson() {
+      saveNow();
+      downloadFile(`uae-hse-assessment-${dateOnly(new Date())}.json`, JSON.stringify({ ...state, schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString() }, null, 2), 'application/json');
+    }
+
+    function importJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          mergeImportedState(JSON.parse(reader.result));
+          saveNow();
+          renderProfile();
+          renderAll();
+          alert('Assessment imported successfully.');
+        } catch (error) {
+          alert('The selected JSON file could not be imported.');
+        } finally {
+          els.importFile.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCsv() {
+      const rows = getApplicableItems()
+        .filter(item => item.status !== 'Not Applicable')
+        .filter(item => item.status === 'Non-Compliant' || item.requiredAction || ['Critical','High'].includes(item.riskLevel))
+        .map(item => [item.id, moduleName(item.moduleId), item.subtopic, item.riskLevel, item.governanceClassification, item.status, item.notes, item.requiredAction, item.owner, item.dueDate, item.actionStatus, item.evidenceReference, item.followUpNotes]);
+      const header = ['ID','Module','Subtopic','Risk Level','Governance Classification','Status','Notes','Required Action','Owner','Due Date','Action Status','Evidence Reference','Follow-up Notes'];
+      const csv = [header, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n');
+      downloadFile(`uae-hse-findings-actions-${dateOnly(new Date())}.csv`, csv, 'text/csv');
+    }
+
+    function resetAssessment() {
+      if (!confirm('Clear all profile details, checklist responses, notes and actions for this assessment?')) return;
+      state = createDefaultState();
+      localStorage.removeItem(STORAGE_KEY);
+      renderProfile();
+      renderAll();
+    }
+
+    function saveSoon() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveNow, 350);
+    }
+
+    function saveNow() {
+      state.schemaVersion = SCHEMA_VERSION;
+      state.lastSaved = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderSummary();
+    }
+
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function moduleName(id) {
+      const module = modules.find(m => m.id === id);
+      return module ? module.name : id;
+    }
+
+    function isModuleApplicable(moduleId) {
+      return state.moduleApplicability?.[moduleId] !== false;
+    }
+
+    function getApplicableItems() {
+      return Object.values(state.items).filter(item => isModuleApplicable(item.moduleId));
+    }
+
+    function formatPercent(value) {
+      return `${Number.isFinite(value) ? Math.round(value) : 0}%`;
+    }
+
+    function dateOnly(date) {
+      return date.toISOString().slice(0, 10);
+    }
+
+    function csvCell(value) {
+      return `"${String(value || '').replace(/"/g, '""')}"`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[char]));
+    }
+  </script>
+</body>
+</html>
